@@ -35,11 +35,3 @@ def XOR(x1: Matrix, x2: Matrix) -> Matrix:
     var y = AND(m1, m2)
 
     return y^
-
-def main() raises:
-    var x1 = Matrix([[1, 0], [0, 0], [1, 0]])
-    var x2 = Matrix([[1, 1], [1, 0], [0, 0]])
-
-    print(t"x1: {x1.data}, x2: {x2.data}")
-    print(t"----------------")
-    print(t"NAND: {NAND(x1, x2).data}, OR: {OR(x1, x2).data}, XOR: {XOR(x1, x2).data}")
