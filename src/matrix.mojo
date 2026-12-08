@@ -12,17 +12,17 @@ from std.os import abort
 struct Matrix(Copyable, Movable):
     var rows: Int
     var cols: Int
-    var data: List[Float64]
-    comptime simd_w = simd_width_of[DType.float64]()
+    var data: List[Float32]
+    comptime simd_w = simd_width_of[DType.float32]()
 
     
-    def __init__(out self, rows: Int, cols: Int, fill: Float64 = 0.0):
+    def __init__(out self, rows: Int, cols: Int, fill: Float32 = 0.0):
         self.rows = rows
         self.cols = cols
-        self.data = List[Float64](length=rows * cols, fill=fill)
+        self.data = List[Float32](length=rows * cols, fill=fill)
 
     #未テスト
-    def __init__(out self, rows: Int, cols: Int, var data: List[Float64]):
+    def __init__(out self, rows: Int, cols: Int, var data: List[Float32]):
         if len(data) != rows*cols:
             abort("dataの長さが rows * cols と一致しません")
         self.rows = rows
@@ -30,7 +30,7 @@ struct Matrix(Copyable, Movable):
         self.data = data^
 
     #未テスト
-    def __init__(out self, var data: List[List[Float64]]):
+    def __init__(out self, var data: List[List[Float32]]):
         self.rows = len(data)
         self.cols = len(data[0]) if self.rows > 0 else 0
         self.data = []
@@ -42,14 +42,14 @@ struct Matrix(Copyable, Movable):
                 self.data.append(data[r][c])
 
     @always_inline
-    def __getitem__(self, r: Int, c: Int) -> Float64:
+    def __getitem__(self, r: Int, c: Int) -> Float32:
         return self.data[r * self.cols + c]
     
     @always_inline
-    def __setitem__(mut self, r: Int, c: Int, val: Float64):
+    def __setitem__(mut self, r: Int, c: Int, val: Float32):
         self.data[r * self.cols + c] = val
 
-    def __iadd__(mut self, scalar: Float64):
+    def __iadd__(mut self, scalar: Float32):
         var ptr = self.data.unsafe_ptr()
 
         def compute[width: Int](i: Int) {imm}:
@@ -57,12 +57,12 @@ struct Matrix(Copyable, Movable):
         
         vectorize[self.simd_w](self.rows * self.cols, compute)
     
-    def __add__(self, scalar: Float64) -> Matrix:
+    def __add__(self, scalar: Float32) -> Matrix:
         var out = Matrix(self.rows, self.cols)
         self.add(scalar, out)
         return out^
     
-    def add(self, scalar: Float64, mut out: Matrix):
+    def add(self, scalar: Float32, mut out: Matrix):
         var ptr = self.data.unsafe_ptr()
         var ptr_out = out.data.unsafe_ptr()
 
@@ -98,7 +98,7 @@ struct Matrix(Copyable, Movable):
 
         vectorize[self.simd_w](self.rows*self.cols, compute)
 
-    def __imul__(mut self, scalar: Float64):
+    def __imul__(mut self, scalar: Float32):
         var ptr = self.data.unsafe_ptr()
 
         def compute[width: Int](i: Int) {imm}:
@@ -106,12 +106,12 @@ struct Matrix(Copyable, Movable):
         
         vectorize[self.simd_w](self.rows * self.cols, compute)
 
-    def __mul__(self, scalar: Float64) -> Matrix:
+    def __mul__(self, scalar: Float32) -> Matrix:
         var out = Matrix(self.rows, self.cols)
         self.mul(scalar, out)
         return out^
 
-    def mul(self, scalar: Float64, mut out: Matrix):
+    def mul(self, scalar: Float32, mut out: Matrix):
         var ptr = self.data.unsafe_ptr()
         var ptr_out = out.data.unsafe_ptr()
 
@@ -145,7 +145,7 @@ struct Matrix(Copyable, Movable):
 
         return out^
 
-    def le(self, scalar: Float64) -> Matrix:
+    def le(self, scalar: Float32) -> Matrix:
         var out = Matrix(self.rows, self.cols, fill=0.0)
 
         var ptr = self.data.unsafe_ptr()
@@ -155,8 +155,8 @@ struct Matrix(Copyable, Movable):
             var vals = ptr.unsafe_load[width=width](i)
             var mask = vals.le(scalar)
             var res = mask.select(
-                SIMD[DType.float64, width](0.0),
-                SIMD[DType.float64, width](1.0),
+                SIMD[DType.float32, width](0.0),
+                SIMD[DType.float32, width](1.0),
             )
             ptr_out.unsafe_store[width=width](i, res)
 
